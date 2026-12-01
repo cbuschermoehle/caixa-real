@@ -12,4 +12,4 @@
 1. SQL Editor → colar `supabase/schema.sql` → Run.
 2. SQL Editor → colar `supabase/cupons.sql` → Run (fotos dos cupons).
 3. Authentication → URL Configuration → Site URL = endereço do GitHub Pages; adicionar o mesmo em Redirect URLs.
-4. Projetos grátis do Supabase pausam após 7 dias sem uso; basta abrir o painel e clicar em "Restore".
+4. Projetos grátis do Supabase pausam após 7 dias sem uso. A tarefa `.github/workflows/manter-supabase-ativo.yml` consulta o banco a cada 3 dias para evitar isso (e se reativa sozinha para o GitHub não desligá-la após 60 dias). Se mesmo assim pausar: abrir o painel e clicar em "Restore".

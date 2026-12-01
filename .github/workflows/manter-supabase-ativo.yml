@@ -1,0 +1,48 @@
+# Mantém o Supabase acordado.
+# Projetos grátis do Supabase pausam depois de ~7 dias sem uso. Esta tarefa
+# faz uma consulta leve ao banco a cada 3 dias, para ele nunca ficar parado.
+# Usa só o endereço e a chave pública que já estão em .env.production
+# (a chave pública não abre dados: as regras da tabela bloqueiam visitantes).
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: '0 12 */3 * *' # 9h da manhã (Brasília), a cada 3 dias
+  workflow_dispatch: # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: read
+  actions: write # para reativar a própria tarefa (o GitHub desliga após 60 dias sem mudanças no repositório)
+
+jobs:
+  cutucar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar o banco
+        run: |
+          set -u
+          URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2- | tr -d '\r')
+          CHAVE=$(grep '^VITE_SUPABASE_ANON_KEY=' .env.production | cut -d= -f2- | tr -d '\r')
+          for tentativa in 1 2 3; do
+            CODIGO=$(curl -s -o resposta.txt -w '%{http_code}' --max-time 30 \
+              "$URL/rest/v1/caixa?select=user_id&limit=1" -H "apikey: $CHAVE") || CODIGO=000
+            echo "Tentativa $tentativa: HTTP $CODIGO"
+            cat resposta.txt; echo
+            # 200 = respondeu; 42501 = o próprio banco (Postgres) respondeu "sem permissão",
+            # o que prova que a consulta chegou até ele. As duas contam como uso.
+            if [ "$CODIGO" = 200 ] || grep -q '42501' resposta.txt; then
+              echo "Banco respondeu. Supabase segue ativo."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::O Supabase não respondeu. Pode estar pausado: entre em supabase.com e clique em Restore."
+          exit 1
+
+      - name: Impedir que o GitHub desligue esta tarefa
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/manter-supabase-ativo.yml/enable" || true

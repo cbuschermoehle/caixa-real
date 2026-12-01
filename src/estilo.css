@@ -622,3 +622,40 @@ input:focus, select:focus { border-color: var(--acento); outline: 2px solid colo
 
 /* Aviso que não impede de salvar (ex.: data antes do saldo inicial, fechamento que não bate). */
 .aviso-leve { color: var(--previsto); background: var(--previsto-suave, transparent); border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.85rem; margin: 0.25rem 0; }
+
+/* Indicadores e relatório de 12 meses */
+.tela > .segmentos { align-self: flex-start; }
+.indicadores { display: grid; gap: 10px; margin: 0; }
+.indicadores > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--linha); padding-top: 8px; }
+.indicadores > div:first-child { border-top: 0; padding-top: 0; }
+.indicadores dt { font-size: 0.85rem; color: var(--tinta-2); font-weight: 600; }
+.indicadores dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.indicadores dd small { font-weight: 600; }
+.selo { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; vertical-align: 1px; }
+.selo-ok { background: var(--entrada-suave); color: var(--entrada); }
+.selo-atencao { background: var(--previsto-suave); color: var(--previsto); }
+.selo-alto { background: var(--saida-suave); color: var(--saida); }
+.explica { margin-top: 12px; font-size: 0.85rem; }
+.explica summary { cursor: pointer; color: var(--acento); font-weight: 600; }
+.explica dl { margin: 8px 0 0; display: grid; gap: 8px; }
+.explica dt { font-weight: 700; }
+.explica dd { margin: 0; color: var(--tinta-2); }
+.cascata-meses th, .cascata-meses td { padding: 8px 10px; }
+.cascata-meses td.mes, .cascata-meses th.mes { font-size: 0.82rem; }
+.cascata .apagado { opacity: 0.5; }
+.evolucao th, .evolucao td { padding: 8px 10px; }
+.marca-divida { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 0.78rem; color: var(--tinta-2); font-weight: 600; cursor: pointer; }
+.marca-divida input { margin: 0; }
+@media print {
+  .p-indicadores .p-tabela { max-width: 60%; }
+  .p-deitado { font-size: 7.5pt; }
+  .p-doze th, .p-doze td { padding: 2px 3px; font-size: 7pt; }
+  .p-doze thead th { font-size: 6.5pt; }
+  .p-doze .p-cat th { padding-left: 8px; }
+  .p-doze .p-sub th { padding-left: 14px; }
+}
+/* Mês a mês: a coluna com os nomes fica parada enquanto a tabela rola para o lado. */
+.cascata-meses th:first-child { position: sticky; left: 0; z-index: 1; background: var(--superficie); box-shadow: 1px 0 0 var(--linha); max-width: 46vw; white-space: normal; }
+.cascata-meses .linha-resultado th:first-child { background: var(--superficie-2); }
+.cascata-meses .linha-resultado.forte th:first-child { background: var(--acento-suave); }
+.cascata-meses .linha-cat th:first-child { padding-left: 24px; }

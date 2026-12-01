@@ -7,6 +7,7 @@ import { saldoConta } from '../lib/calc';
 import { brl, dataBR, hoje, novoId, parseValor, valorParaCampo } from '../lib/format';
 import { Campo, Confirmar, Folha, Icone } from '../components/ui';
 import { TIPOS_CONTA } from './Onboarding';
+import { ehDivida } from '../lib/indicadores';
 import { BaixarCopia, RestaurarCopia } from '../components/Copia';
 import { useSessao } from '../data/sessao';
 
@@ -15,6 +16,8 @@ const temLimite = (c: Categoria) => c.sentido === 'saida' && !c.paiId && c.bloco
 
 export function Ajustes() {
   const { dados, despachar, perfis } = useDados();
+  /** Só saídas principais de "Outras movimentações" na empresa podem contar como parcela de dívida. */
+  const podeSerDivida = (c: Categoria) => !ehPessoal(dados.empresa) && c.bloco === 'outras' && c.sentido === 'saida' && !c.paiId;
   const blocos = blocosDe(dados.empresa);
   const varios = perfis.filter((p) => p.empresa).length > 1;
   const [contaEd, setContaEd] = useState<Conta | 'nova' | null>(null);
@@ -57,7 +60,7 @@ export function Ajustes() {
 
       <section className="cartao">
         <h2>Categorias</h2>
-        <p className="ajuda">No lápis de uma categoria de gasto você também pode definir um limite por mês: o Painel mostra quanto já foi usado. Renomeie, esconda ou crie categorias. No botão + de uma categoria você cria subcategorias (ex.: Salários › cada funcionário); no relatório elas somam dentro da categoria. Categorias escondidas somem da lista de escolha, mas os lançamentos antigos continuam nos relatórios. Na lixeira você exclui de vez uma categoria que não tem nenhum lançamento.</p>
+        <p className="ajuda">No lápis de uma categoria de gasto você também pode definir um limite por mês: o Painel mostra quanto já foi usado. Renomeie, esconda ou crie categorias. No botão + de uma categoria você cria subcategorias (ex.: Salários › cada funcionário); no relatório elas somam dentro da categoria. Categorias escondidas somem da lista de escolha, mas os lançamentos antigos continuam nos relatórios. Na lixeira você exclui de vez uma categoria que não tem nenhum lançamento. Em Outras movimentações, marque "dívida" nas saídas que são parcelas de empréstimos, financiamentos ou REFIS: elas entram nos indicadores "Sobra depois das dívidas" e "Peso das dívidas" do Relatório.</p>
         {blocos.map((b) => {
           const raizes = dados.categorias.filter((c) => c.bloco === b.id && !c.paiId).sort((a, z) => a.ordem - z.ordem);
           const lista = raizes.flatMap((r) => [r, ...dados.categorias.filter((c) => c.paiId === r.id).sort((a, z) => a.ordem - z.ordem)]);
@@ -96,6 +99,12 @@ export function Ajustes() {
                               {b.id === 'outras' && <em className="ajuda"> · {c.sentido === 'entrada' ? 'entrada' : 'saída'}</em>}
                               {c.grupo && !c.paiId && <em className="ajuda"> · {c.grupo}</em>}
                               {c.limite && temLimite(c) ? <em className="ajuda"> · limite {brl(c.limite)}/mês</em> : null}
+                              {podeSerDivida(c) && (
+                                <label className="marca-divida" title="Conta como parcela de dívida nos indicadores do Relatório">
+                                  <input type="checkbox" checked={ehDivida(c)} onChange={(e) => salvarCat({ ...c, divida: e.target.checked })} />
+                                  dívida
+                                </label>
+                              )}
                             </span>
                             <button type="button" className="btn-icone" aria-label={`Renomear ${c.nome}`} onClick={() => setRenomear({ id: c.id, nome: c.nome, limite: c.limite ? valorParaCampo(c.limite) : '' })} title={temLimite(c) ? 'Renomear ou definir limite por mês' : 'Renomear'}><Icone nome="lapis" tamanho={16} /></button>
                             <button type="button" className="btn-icone" aria-label={c.oculta ? `Mostrar ${c.nome}` : `Esconder ${c.nome}`} onClick={() => salvarCat({ ...c, oculta: !c.oculta })}>

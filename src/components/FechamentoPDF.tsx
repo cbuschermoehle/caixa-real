@@ -5,6 +5,8 @@ import { blocosDe, ehPessoal, linhasDoRelatorio } from '../data/planos';
 import { dataDeCaixa } from '../lib/cartao';
 import { cascata, conferenciaDoMes, saldoConta, type Conferencia, type LinhaCategoria } from '../lib/calc';
 import { nomeCategoria, raiz, rotuloDocumento } from '../lib/categorias';
+import { indicadoresDoMes } from '../lib/indicadores';
+import { TabelaIndicadoresPDF } from './Indicadores';
 import { brlReal as brl, dataBR, hoje, mesDe, pctDe, nomeMes, somaDias, somaMesesMes } from '../lib/format';
 
 /*
@@ -178,6 +180,13 @@ export function FechamentoPDF({ dados, mes, comPrevistos }: { dados: Dados; mes:
           </tbody>
         </table>
       </section>
+
+      {!ehPessoal(dados.empresa) && (
+        <section className="p-secao p-indicadores">
+          <h2>Indicadores do mês{comPrevistos ? ' (com previstos)' : ''}</h2>
+          <TabelaIndicadoresPDF i={indicadoresDoMes(c, comPrevistos)} formatar={brl} porMes={false} />
+        </section>
+      )}
 
       <section className="p-secao p-lado">
         <div>

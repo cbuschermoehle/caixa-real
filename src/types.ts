@@ -59,6 +59,8 @@ export interface Categoria {
   paiId?: string;
   /** Limite de gasto por mês (centavos), opcional. */
   limite?: number;
+  /** Saída de "Outras movimentações" que conta como parcela de dívida nos indicadores. Sem valor = regra padrão pelo nome. */
+  divida?: boolean;
 }
 
 /** Gasto anotado às pressas (Lançamento rápido), esperando categoria e forma de pagamento. */
